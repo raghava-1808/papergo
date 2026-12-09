@@ -1,0 +1,400 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        ('email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true &&
+         'email' in request.auth.token &&
+         request.auth.token.email == 'raghavabalaji2007@gmail.com')
+      );
+    }
+
+    // Validation Helpers
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 40 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.preferredLanguage in ['en', 'ta'] &&
+             data.subscriptionPlan in ['FREE', 'STUDENT_PLUS', 'PREMIUM', 'BUSINESS'] &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('emailVerified' in data) || data.emailVerified is bool) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 20)) &&
+             (!('phoneVerified' in data) || data.phoneVerified is bool) &&
+             (!('acceptedTerms' in data) || data.acceptedTerms is bool) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAddress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 40 &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 80 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+             data.state is string && data.state.size() >= 2 && data.state.size() <= 60 &&
+             data.pincode is string && data.pincode.size() >= 4 && data.pincode.size() <= 12 &&
+             data.defaultAddress is bool &&
+             (!('street' in data) || (data.street is string && data.street.size() <= 160)) &&
+             (!('district' in data) || (data.district is string && data.district.size() <= 60)) &&
+             (!('landmark' in data) || (data.landmark is string && data.landmark.size() <= 120)) &&
+             (!('latitude' in data) || data.latitude is number) &&
+             (!('longitude' in data) || data.longitude is number) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPrintShop(data) {
+      return data.ownerUserId is string && data.ownerUserId.size() >= 1 && data.ownerUserId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 80 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+             data.address is string && data.address.size() >= 5 && data.address.size() <= 200 &&
+             data.pincode is string && data.pincode.size() >= 4 && data.pincode.size() <= 12 &&
+             data.openStatus in ['OPEN', 'BUSY', 'CLOSED'] &&
+             data.estimatedPrepMinutes is int && data.estimatedPrepMinutes >= 1 && data.estimatedPrepMinutes <= 480 &&
+             data.bwPricePerSide is number && data.bwPricePerSide >= 0 && data.bwPricePerSide <= 500 &&
+             data.colorPricePerSide is number && data.colorPricePerSide >= 0 && data.colorPricePerSide <= 1000 &&
+             data.verified is bool &&
+             (!('workingHours' in data) || (data.workingHours is string && data.workingHours.size() <= 80)) &&
+             (!('spiralBindingPrice' in data) || (data.spiralBindingPrice is number && data.spiralBindingPrice >= 0)) &&
+             (!('laminationPrice' in data) || (data.laminationPrice is number && data.laminationPrice >= 0)) &&
+             (!('latitude' in data) || data.latitude is number) &&
+             (!('longitude' in data) || data.longitude is number) &&
+             (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+             (!('reviewCount' in data) || (data.reviewCount is int && data.reviewCount >= 0)) &&
+             (!('supportsDuplex' in data) || data.supportsDuplex is bool) &&
+             (!('dailyCapacitySides' in data) || (data.dailyCapacitySides is int && data.dailyCapacitySides >= 0)) &&
+             (!('usedCapacitySides' in data) || (data.usedCapacitySides is int && data.usedCapacitySides >= 0)) &&
+             (!('imageKey' in data) || (data.imageKey is string && data.imageKey.size() <= 60)) &&
+             (!('supportedServices' in data) || (data.supportedServices is list && data.supportedServices.size() <= 12 && (data.supportedServices.size() == 0 || data.supportedServices[0] is string))) &&
+             (!('supportedSizes' in data) || (data.supportedSizes is list && data.supportedSizes.size() <= 8 && (data.supportedSizes.size() == 0 || data.supportedSizes[0] is string))) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPrintOrder(data) {
+      return !('id' in data) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 40 &&
+             data.shopId is string && data.shopId.size() >= 1 && data.shopId.size() <= 128 &&
+             data.shopName is string && data.shopName.size() >= 2 && data.shopName.size() <= 80 &&
+             data.shopArea is string && data.shopArea.size() >= 2 && data.shopArea.size() <= 80 &&
+             data.status in ['ORDER_RECEIVED', 'SHOP_ACCEPTED', 'PRINTING_STARTED', 'READY_FOR_PICKUP', 'COLLECTED', 'REJECTED', 'CANCELLED'] &&
+             data.paymentStatus in ['PENDING', 'CONFIRMED', 'REFUND_PENDING', 'REFUNDED'] &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 40 &&
+             data.paymentRef is string && data.paymentRef.size() >= 3 && data.paymentRef.size() <= 80 &&
+             data.documentName is string && data.documentName.size() >= 1 && data.documentName.size() <= 160 &&
+             data.documentFormat is string && data.documentFormat.size() >= 2 && data.documentFormat.size() <= 16 &&
+             data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 5000 &&
+             data.copies is int && data.copies >= 1 && data.copies <= 500 &&
+             data.colorMode in ['BW', 'COLOR'] &&
+             data.paperSize in ['A4', 'A3', 'LEGAL'] &&
+             data.duplex is bool &&
+             data.totalInr is number && data.totalInr >= 0 && data.totalInr <= 500000 &&
+             data.pickupTokenHash is string && data.pickupTokenHash.size() >= 8 && data.pickupTokenHash.size() <= 128 &&
+             data.pickupOtp is string && data.pickupOtp.size() == 6 &&
+             data.pickupTokenUsed is bool &&
+             data.documentDeleted is bool &&
+             (!('documentSizeKb' in data) || (data.documentSizeKb is int && data.documentSizeKb >= 0)) &&
+             (!('orientation' in data) || data.orientation in ['PORTRAIT', 'LANDSCAPE']) &&
+             (!('bindingType' in data) || data.bindingType in ['NONE', 'SPIRAL', 'SOFT_COVER']) &&
+             (!('lamination' in data) || data.lamination is bool) &&
+             (!('subtotalInr' in data) || (data.subtotalInr is number && data.subtotalInr >= 0)) &&
+             (!('finishingInr' in data) || (data.finishingInr is number && data.finishingInr >= 0)) &&
+             (!('discountInr' in data) || (data.discountInr is number && data.discountInr >= 0)) &&
+             (!('platformFeeInr' in data) || (data.platformFeeInr is number && data.platformFeeInr >= 0)) &&
+             (!('gstInr' in data) || (data.gstInr is number && data.gstInr >= 0)) &&
+             (!('estimatedReadyMinutes' in data) || (data.estimatedReadyMinutes is int && data.estimatedReadyMinutes >= 1)) &&
+             (!('rackLabel' in data) || (data.rackLabel is string && data.rackLabel.size() <= 60)) &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReview(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() >= 2 && data.comment.size() <= 400 &&
+             data.published is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidFavourite(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.shopId is string && data.shopId.size() >= 1 && data.shopId.size() <= 128 &&
+             data.shopName is string && data.shopName.size() >= 2 && data.shopName.size() <= 80 &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMachine(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.brand is string && data.brand.size() >= 2 && data.brand.size() <= 50 &&
+             data.model is string && data.model.size() >= 2 && data.model.size() <= 60 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+             data.ratedPpm is int && data.ratedPpm >= 1 && data.ratedPpm <= 300 &&
+             data.actualPpm is int && data.actualPpm >= 1 && data.actualPpm <= 300 &&
+             data.status in ['ACTIVE', 'MAINTENANCE', 'OFFLINE'] &&
+             (!('supportsColor' in data) || data.supportsColor is bool) &&
+             (!('supportsDuplex' in data) || data.supportsDuplex is bool) &&
+             (!('supportsA3' in data) || data.supportsA3 is bool) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRack(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.rackName is string && data.rackName.size() >= 1 && data.rackName.size() <= 40 &&
+             data.compartmentCode is string && data.compartmentCode.size() >= 1 && data.compartmentCode.size() <= 20 &&
+             data.status in ['EMPTY', 'OCCUPIED', 'RESERVED'] &&
+             (!('assignedOrderNumber' in data) || (data.assignedOrderNumber is string && data.assignedOrderNumber.size() <= 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 50 &&
+             data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 100 &&
+             data.message is string && data.message.size() >= 5 && data.message.size() <= 1000 &&
+             data.status in ['OPEN', 'IN_REVIEW', 'RESOLVED'] &&
+             (!('orderNumber' in data) || (data.orderNumber is string && data.orderNumber.size() <= 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDeletionLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+             data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 40 &&
+             data.documentHash is string && data.documentHash.size() >= 8 && data.documentHash.size() <= 128 &&
+             data.policyReason is string && data.policyReason.size() >= 4 && data.policyReason.size() <= 120 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Admin collection (read-only from client)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Users & PII-isolated Subcollections
+    match /users/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll(['userId', 'username', 'fullName', 'preferredLanguage', 'subscriptionPlan', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'fullName', 'email', 'emailVerified', 'phone', 'phoneVerified', 'preferredLanguage', 'subscriptionPlan', 'acceptedTerms', 'createdAt', 'updatedAt']);
+
+      allow update: if (isOwner(userId) || isAdmin()) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['username', 'fullName', 'email', 'emailVerified', 'phone', 'phoneVerified', 'preferredLanguage', 'subscriptionPlan', 'acceptedTerms', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Saved Addresses
+      match /addresses/{addressId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(addressId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) &&
+                         isValidId(addressId) &&
+                         isValidAddress(incoming()) &&
+                         incoming().userId == userId;
+        allow update: if isOwner(userId) &&
+                         isValidId(addressId) &&
+                         isValidAddress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['label', 'street', 'area', 'city', 'district', 'state', 'pincode', 'landmark', 'latitude', 'longitude', 'defaultAddress', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(addressId);
+      }
+
+      // Print Orders
+      match /orders/{orderId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(orderId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidPrintOrder(incoming()) &&
+                         incoming().userId == userId &&
+                         incoming().status == 'ORDER_RECEIVED' &&
+                         incoming().pickupTokenUsed == false &&
+                         incoming().documentDeleted == false;
+
+        allow update: if (isOwner(userId) || isAdmin()) &&
+                         isValidId(orderId) &&
+                         isValidPrintOrder(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().orderNumber == existing().orderNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           isAdmin() ||
+                           (
+                             existing().status in ['ORDER_RECEIVED', 'SHOP_ACCEPTED', 'PRINTING_STARTED', 'READY_FOR_PICKUP'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'rackLabel', 'pickupTokenUsed', 'documentDeleted', 'rejectionReason', 'estimatedReadyMinutes', 'updatedAt'])
+                           ) ||
+                           (
+                             existing().status in ['COLLECTED', 'REJECTED', 'CANCELLED'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['documentDeleted', 'paymentStatus', 'updatedAt'])
+                           )
+                         );
+
+        allow delete: if false;
+      }
+
+      // Favourite Shops
+      match /favourites/{shopId} {
+        allow get: if isOwner(userId) && isValidId(shopId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(shopId) &&
+                         isValidFavourite(incoming()) &&
+                         incoming().userId == userId &&
+                         incoming().shopId == shopId;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(shopId);
+      }
+
+      // Merchant Printing Machines
+      match /machines/{machineId} {
+        allow get: if isOwner(userId) && isValidId(machineId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(machineId) &&
+                         isValidMachine(incoming()) &&
+                         incoming().userId == userId;
+        allow update: if isOwner(userId) &&
+                         isValidId(machineId) &&
+                         isValidMachine(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['brand', 'model', 'category', 'ratedPpm', 'actualPpm', 'supportsColor', 'supportsDuplex', 'supportsA3', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(machineId);
+      }
+
+      // Merchant Pickup Racks
+      match /racks/{rackId} {
+        allow get: if isOwner(userId) && isValidId(rackId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(rackId) &&
+                         isValidRack(incoming()) &&
+                         incoming().userId == userId;
+        allow update: if isOwner(userId) &&
+                         isValidId(rackId) &&
+                         isValidRack(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['rackName', 'compartmentCode', 'status', 'assignedOrderNumber', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(rackId);
+      }
+
+      // Support Tickets
+      match /support_tickets/{ticketId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(ticketId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) &&
+                         isValidId(ticketId) &&
+                         isValidSupportTicket(incoming()) &&
+                         incoming().userId == userId &&
+                         incoming().status == 'OPEN';
+        allow update: if isAdmin() &&
+                         isValidId(ticketId) &&
+                         isValidSupportTicket(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt;
+        allow delete: if false;
+      }
+
+      // 30-Minute Document Deletion Audit Logs (append-only)
+      match /deletion_logs/{logId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(logId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidDeletionLog(incoming()) &&
+                         incoming().userId == userId;
+        allow update, delete: if false;
+      }
+    }
+
+    // Public Verified Shop Directory (no private owner PII)
+    match /shops/{shopId} {
+      allow get: if isSignedIn() && isValidId(shopId) && (existing().verified == true || existing().ownerUserId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().verified == true || existing().ownerUserId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(shopId) &&
+                       isValidPrintShop(incoming()) &&
+                       incoming().ownerUserId == request.auth.uid &&
+                       (incoming().verified == false || isAdmin());
+
+      allow update: if isSignedIn() &&
+                       isValidId(shopId) &&
+                       isValidPrintShop(incoming()) &&
+                       incoming().ownerUserId == existing().ownerUserId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         (
+                           existing().ownerUserId == request.auth.uid &&
+                           incoming().verified == existing().verified &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'area', 'city', 'address', 'pincode', 'openStatus', 'workingHours', 'estimatedPrepMinutes', 'bwPricePerSide', 'colorPricePerSide', 'spiralBindingPrice', 'laminationPrice', 'supportedServices', 'supportedSizes', 'supportsDuplex', 'dailyCapacitySides', 'usedCapacitySides', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(shopId);
+
+      // Order-verified Shop Reviews
+      match /reviews/{reviewId} {
+        allow get: if isSignedIn() && isValidId(reviewId) && (existing().published == true || isAdmin());
+        allow list: if isSignedIn() && (existing().published == true || isAdmin());
+        allow create: if isSignedIn() &&
+                         isValidId(reviewId) &&
+                         isValidReview(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().published == true &&
+                         exists(/databases/$(database)/documents/users/$(request.auth.uid)/orders/$(incoming().orderId));
+        allow update, delete: if isAdmin() && isValidId(reviewId);
+      }
+    }
+  }
+}

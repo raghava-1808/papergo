@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">PaprGo</string>
+    <string name="tagline">Print before you arrive.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_shops">Shops</string>
+    <string name="nav_upload">Print</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_profile">Profile</string>
+</resources>

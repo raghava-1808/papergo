@@ -1,0 +1,6 @@
+{
+  "name": "PaprGo",
+  "description": "Hyperlocal Xerox, printing and document services marketplace for nearby print shops, print customization, live order tracking, and QR pickup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

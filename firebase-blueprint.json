@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer/merchant profile and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "phone": { "type": "string" },
+        "phoneVerified": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ta"] },
+        "subscriptionPlan": { "type": "string", "enum": ["FREE", "STUDENT_PLUS", "PREMIUM", "BUSINESS"] },
+        "acceptedTerms": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "fullName", "preferredLanguage", "subscriptionPlan", "createdAt", "updatedAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Customer saved delivery/search address in India.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "street": { "type": "string" },
+        "area": { "type": "string" },
+        "city": { "type": "string" },
+        "district": { "type": "string" },
+        "state": { "type": "string" },
+        "pincode": { "type": "string" },
+        "landmark": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "defaultAddress": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "area", "city", "state", "pincode", "defaultAddress", "createdAt", "updatedAt"]
+    },
+    "PrintShop": {
+      "title": "PrintShop",
+      "description": "Publicly discoverable Xerox and printing shop storefront without private owner PII.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string" },
+        "name": { "type": "string" },
+        "area": { "type": "string" },
+        "city": { "type": "string" },
+        "address": { "type": "string" },
+        "pincode": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "openStatus": { "type": "string", "enum": ["OPEN", "BUSY", "CLOSED"] },
+        "workingHours": { "type": "string" },
+        "estimatedPrepMinutes": { "type": "integer" },
+        "bwPricePerSide": { "type": "number" },
+        "colorPricePerSide": { "type": "number" },
+        "spiralBindingPrice": { "type": "number" },
+        "laminationPrice": { "type": "number" },
+        "supportedServices": { "type": "array" },
+        "supportedSizes": { "type": "array" },
+        "supportsDuplex": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "dailyCapacitySides": { "type": "integer" },
+        "usedCapacitySides": { "type": "integer" },
+        "imageKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUserId", "name", "area", "city", "address", "pincode", "openStatus", "estimatedPrepMinutes", "bwPricePerSide", "colorPricePerSide", "verified", "createdAt", "updatedAt"]
+    },
+    "PrintOrder": {
+      "title": "PrintOrder",
+      "description": "Customer print order with configuration snapshot, payment state, QR pickup token, and 30-min deletion tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "shopId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "shopArea": { "type": "string" },
+        "status": { "type": "string", "enum": ["ORDER_RECEIVED", "SHOP_ACCEPTED", "PRINTING_STARTED", "READY_FOR_PICKUP", "COLLECTED", "REJECTED", "CANCELLED"] },
+        "paymentStatus": { "type": "string", "enum": ["PENDING", "CONFIRMED", "REFUND_PENDING", "REFUNDED"] },
+        "paymentMethod": { "type": "string" },
+        "paymentRef": { "type": "string" },
+        "documentName": { "type": "string" },
+        "documentFormat": { "type": "string" },
+        "documentSizeKb": { "type": "integer" },
+        "pageCount": { "type": "integer" },
+        "copies": { "type": "integer" },
+        "colorMode": { "type": "string", "enum": ["BW", "COLOR"] },
+        "paperSize": { "type": "string", "enum": ["A4", "A3", "LEGAL"] },
+        "duplex": { "type": "boolean" },
+        "orientation": { "type": "string", "enum": ["PORTRAIT", "LANDSCAPE"] },
+        "bindingType": { "type": "string", "enum": ["NONE", "SPIRAL", "SOFT_COVER"] },
+        "lamination": { "type": "boolean" },
+        "subtotalInr": { "type": "number" },
+        "finishingInr": { "type": "number" },
+        "discountInr": { "type": "number" },
+        "platformFeeInr": { "type": "number" },
+        "gstInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "estimatedReadyMinutes": { "type": "integer" },
+        "rackLabel": { "type": "string" },
+        "pickupTokenHash": { "type": "string" },
+        "pickupOtp": { "type": "string" },
+        "pickupTokenUsed": { "type": "boolean" },
+        "documentDeleted": { "type": "boolean" },
+        "rejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderNumber", "shopId", "shopName", "shopArea", "status", "paymentStatus", "paymentMethod", "paymentRef", "documentName", "documentFormat", "pageCount", "copies", "colorMode", "paperSize", "duplex", "totalInr", "pickupTokenHash", "pickupOtp", "pickupTokenUsed", "documentDeleted", "createdAt", "updatedAt"]
+    },
+    "ShopReview": {
+      "title": "ShopReview",
+      "description": "Verified order-based review for a printing shop.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "orderId": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "orderId", "rating", "comment", "published", "createdAt"]
+    },
+    "FavouriteShop": {
+      "title": "FavouriteShop",
+      "description": "Customer favourite shop bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "area": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "shopName", "area", "createdAt"]
+    },
+    "PrintMachine": {
+      "title": "PrintMachine",
+      "description": "Printing machine configured by a merchant with rated vs actual speed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "category": { "type": "string" },
+        "ratedPpm": { "type": "integer" },
+        "actualPpm": { "type": "integer" },
+        "supportsColor": { "type": "boolean" },
+        "supportsDuplex": { "type": "boolean" },
+        "supportsA3": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ACTIVE", "MAINTENANCE", "OFFLINE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "brand", "model", "category", "ratedPpm", "actualPpm", "status", "createdAt", "updatedAt"]
+    },
+    "PickupRack": {
+      "title": "PickupRack",
+      "description": "Customizable physical pickup rack compartment for completed print jobs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "rackName": { "type": "string" },
+        "compartmentCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["EMPTY", "OCCUPIED", "RESERVED"] },
+        "assignedOrderNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "rackName", "compartmentCode", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer or merchant support request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_REVIEW", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "DeletionAuditLog": {
+      "title": "DeletionAuditLog",
+      "description": "30-minute post-collection document deletion event log without retaining document bytes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "documentHash": { "type": "string" },
+        "policyReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderId", "orderNumber", "documentHash", "policyReason", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Customer saved addresses."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PrintOrder" },
+      "description": "Customer print orders."
+    },
+    "/users/{userId}/favourites/{shopId}": {
+      "schema": { "$ref": "#/entities/FavouriteShop" },
+      "description": "Customer favourite print shops."
+    },
+    "/users/{userId}/machines/{machineId}": {
+      "schema": { "$ref": "#/entities/PrintMachine" },
+      "description": "Merchant printing machines."
+    },
+    "/users/{userId}/racks/{rackId}": {
+      "schema": { "$ref": "#/entities/PickupRack" },
+      "description": "Merchant pickup rack compartments."
+    },
+    "/users/{userId}/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/users/{userId}/deletion_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DeletionAuditLog" },
+      "description": "30-minute document deletion audit logs."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/PrintShop" },
+      "description": "Verified public print shop storefront directory."
+    },
+    "/shops/{shopId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ShopReview" },
+      "description": "Order-verified customer reviews for print shops."
+    }
+  }
+}

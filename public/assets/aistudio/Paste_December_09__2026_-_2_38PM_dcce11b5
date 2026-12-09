@@ -1,0 +1,2531 @@
+# MASTER DEVELOPMENT PROMPT
+# HYPERLOCAL XEROX, PRINTING AND DOCUMENT SERVICES MARKETPLACE
+
+## 1. PROJECT OVERVIEW
+
+Build a complete, scalable, production-oriented digital marketplace that connects customers with nearby Xerox shops, photocopy centres, printing businesses and stationery shops.
+
+The platform should simplify the traditional process of visiting a printing shop, waiting for documents to be printed and then collecting them.
+
+The core idea is similar to the convenience of Zomato, but instead of ordering food, customers order photocopying, document printing, binding, lamination, scanning and other printing-related services.
+
+The customer should be able to upload documents, select a nearby printing shop, customize printing requirements, pay online and arrive at the shop after the printing work is completed.
+
+The printing shop should receive the order before the customer arrives, accept it, download the documents, print them manually using its existing equipment, organize the completed documents and mark the order ready for collection.
+
+The initial business model is PICKUP ONLY. Do not make home delivery mandatory in the first version. Design the system so delivery can be introduced in a later version.
+
+### Initial launch market
+
+- Country: India.
+- Initial state: Tamil Nadu.
+- Initial district and city: Chennai.
+- Initial pilot area: Ramapuram, Chennai.
+- Potential expansion areas: Guindy, Vadapalani, Anna Nagar, Tambaram and Taramani.
+- Target users: College students, school students, office employees, professionals, businesses and general public.
+- Target merchants: Individual Xerox shop owners, photocopy centres, printing shops and registered printing businesses.
+
+### Brand identity
+
+Do not finalize the company name without approval.
+
+Possible provisional names:
+- PaprGo
+- Kopiq
+- SheetSprint
+- PaprRoute
+- Foliyo
+
+The previous provisional brand concept was PaprGo, with the tagline:
+
+"Print before you arrive."
+
+Do not use QuickPrint as the final brand name.
+
+Create a brand-ready architecture in which the name, logo, colours, tagline and other branding elements can be changed without modifying application logic.
+
+---
+
+# 2. PLATFORMS TO DEVELOP
+
+Build four interconnected interfaces using one centralized backend.
+
+### A. Customer Android application
+
+A complete mobile application for discovering nearby printing shops, uploading documents, placing orders, paying online, tracking orders and collecting completed prints.
+
+### B. Customer website
+
+A responsive website with the same essential customer capabilities as the Android application.
+
+### C. Shopkeeper / Merchant dashboard
+
+A separate interface for printing shop owners and authorized shop staff to manage their shops, machines, services, products, pricing, orders, printing workload, pickup racks, earnings and subscriptions.
+
+### D. Platform administrator dashboard
+
+A centralized management system for controlling customers, merchants, shop verification, orders, payments, subscriptions, commissions, document security, refunds, reports and platform settings.
+
+All four interfaces must share the same backend, database and business rules.
+
+---
+
+# 3. CUSTOMER APPLICATION – COMPLETE REQUIREMENTS
+
+## 3.1 Customer registration
+
+Build a complete registration and authentication system.
+
+Required customer information:
+
+- User ID: Unique system-generated identifier.
+- Username: Customer-selected username.
+- Full name.
+- Email address.
+- Email verification status.
+- Phone number.
+- Phone verification status.
+- Password: Optional where an alternative authentication method is used.
+- Preferred language.
+- Account creation date.
+- Account status.
+- Last login.
+- Authentication provider.
+
+Support these authentication methods:
+
+1. Continue with Google.
+2. Continue with phone number and OTP.
+3. Email and password.
+4. Email verification.
+5. Phone number verification.
+
+Email and phone verification must be independent.
+
+Google authentication must not automatically mark a customer's mobile number as verified.
+
+Implement:
+- OTP generation.
+- OTP expiration.
+- Resend OTP with rate limits.
+- Incorrect OTP handling.
+- Account recovery.
+- Secure session management.
+- Logout from individual devices.
+- Account suspension.
+- Account deletion request.
+
+Passwords must be hashed using a secure password-hashing algorithm. Never store plain-text passwords.
+
+## 3.2 Customer profile
+
+Create a profile page containing:
+
+- Profile photograph (optional).
+- Full name.
+- Username.
+- Email.
+- Email verification status.
+- Phone number.
+- Phone verification status.
+- Preferred language.
+- Registration date.
+- Saved addresses.
+- Preferred printing shops.
+- Customer subscription.
+- Order history.
+- Payment history.
+- Support requests.
+- Account settings.
+
+## 3.3 Customer location and address management
+
+Collect and manage:
+
+- Country.
+- State.
+- District.
+- City.
+- Area or locality.
+- Complete physical address.
+- Street name.
+- Building or apartment details.
+- Landmark.
+- Pincode.
+- GPS latitude.
+- GPS longitude.
+
+Use searchable location selection.
+
+For India, support state, district, city, locality and postal-code selection.
+
+Allow customers to:
+
+- Use current device location.
+- Enter their address manually.
+- Save multiple addresses.
+- Edit saved addresses.
+- Delete saved addresses.
+- Set a default address.
+
+Distinguish between the customer's saved address and current location.
+
+A customer may live in one locality and search for Xerox shops near a college, office or another location.
+
+Location access must be permission-based.
+
+## 3.4 Preferred printing shops
+
+Customers must be able to:
+
+- Discover nearby shops.
+- Search by shop name.
+- Search by locality.
+- Filter by distance.
+- Filter by service.
+- Filter by price.
+- Filter by rating.
+- Filter by opening status.
+- View available machines indirectly through supported services.
+- Save favourite shops.
+- Select a preferred shop.
+- View previously selected shops.
+- Compare nearby shops.
+- See estimated preparation times.
+
+If a preferred shop is closed or unavailable, display that status and allow the customer to choose another shop.
+
+## 3.5 Preferred language
+
+Support multiple application languages.
+
+Initial languages:
+- English.
+- Tamil.
+
+Design the system to support additional Indian languages later.
+
+All important customer-facing labels, messages, notifications, payment information, order updates and support information should support localization.
+
+## 3.6 Customer home screen
+
+Design a modern home screen containing:
+
+- Greeting and profile icon.
+- Current location selector.
+- Search bar.
+- Nearby printing shops.
+- Preferred shop shortcut.
+- Quick document upload.
+- Xerox services.
+- Colour printing.
+- Black-and-white printing.
+- Project printing.
+- Binding.
+- Lamination.
+- Scanning.
+- Stationery.
+- Current offers.
+- Customer subscription information.
+- Recent orders.
+- Support shortcut.
+
+Use clear navigation.
+
+Suggested bottom navigation:
+1. Home.
+2. Nearby Shops.
+3. My Orders.
+4. Upload.
+5. Profile.
+
+## 3.7 Shop listing screen
+
+Each shop listing should display:
+
+- Shop name.
+- Shop photograph.
+- Shop logo.
+- Address.
+- Area.
+- Distance.
+- Rating.
+- Review count.
+- Opening status.
+- Working hours.
+- Available services.
+- Starting prices.
+- Estimated preparation time.
+- Current order availability.
+- Favourite button.
+
+Allow users to sort shops by:
+- Nearest.
+- Lowest price.
+- Highest rating.
+- Earliest pickup.
+- Recommended.
+
+Do not automatically rank a shop as the best based only on distance.
+
+## 3.8 Shop detail screen
+
+Show:
+
+- Shop name.
+- Shop owner or business display name.
+- Address.
+- Map location.
+- Contact details where appropriate.
+- Opening hours.
+- Holiday information.
+- Shop photographs.
+- Shop rating.
+- Reviews.
+- Product catalogue.
+- Printing service catalogue.
+- Pricing.
+- Accepted file types.
+- Supported paper sizes.
+- Estimated preparation time.
+- Availability.
+- Shop-specific promotions.
+- Favourite shop option.
+
+Do not expose sensitive merchant documents, PAN numbers, banking information or private owner information.
+
+## 3.9 Document upload
+
+Allow customers to upload documents for printing.
+
+Initial supported formats:
+- PDF.
+- JPG.
+- JPEG.
+- PNG.
+
+DOCX and additional formats may be supported after validation and secure conversion are implemented.
+
+Features:
+- Upload from mobile device.
+- Upload from computer.
+- Multiple document uploads.
+- Document preview.
+- File name display.
+- File size display.
+- Page count calculation.
+- File removal.
+- Upload progress.
+- Upload failure recovery.
+- File validation.
+- Maximum upload size configuration.
+- Maximum number of files configuration.
+
+Implement private cloud storage.
+
+Uploaded documents must not have permanent public URLs.
+
+Use temporary, authorized, short-lived download links.
+
+Validate actual file content rather than trusting filename extensions.
+
+Scan uploaded files for malware where suitable scanning infrastructure is available.
+
+## 3.10 Printing customization
+
+Allow customers to configure:
+
+- Black-and-white printing.
+- Colour printing.
+- A4.
+- A3.
+- Additional paper sizes according to merchant capability.
+- Single-sided printing.
+- Double-sided printing.
+- Number of copies.
+- Page ranges.
+- Specific page selection.
+- Portrait orientation.
+- Landscape orientation.
+- Paper type, where available.
+- Binding type.
+- Lamination.
+- Other finishing services offered by the selected shop.
+
+The available settings must depend on the selected shop's products and machine capabilities.
+
+Do not display an unavailable printing option.
+
+Calculate the correct physical printing workload.
+
+Do not assume PDF page count equals physical sheet count. Duplex printing, copies, page ranges and finishing must be considered.
+
+## 3.11 Order checkout
+
+Display:
+
+- Selected shop.
+- Uploaded documents.
+- Document names.
+- Page counts.
+- Print settings.
+- Copies.
+- Selected products.
+- Item prices.
+- Printing subtotal.
+- Finishing charges.
+- Discounts.
+- Platform charges, if applicable.
+- Applicable taxes.
+- Final amount.
+- Estimated ready time.
+- Pickup instructions.
+- Cancellation policy.
+
+The customer must review and confirm the complete order before payment.
+
+## 3.12 Payment
+
+Integrate a suitable Indian payment gateway, such as Razorpay or another appropriately authorized provider.
+
+Support payment methods available through the selected provider, such as:
+
+- UPI.
+- Debit cards.
+- Credit cards.
+- Net banking.
+- Other supported methods.
+
+Requirements:
+- Secure payment initiation.
+- Server-side payment verification.
+- Payment webhook verification.
+- Unique gateway reference.
+- Duplicate payment prevention.
+- Payment failure handling.
+- Refund processing.
+- Payment history.
+- Downloadable receipts.
+
+Never store card details, UPI PINs or other payment credentials.
+
+Never trust a payment-success screen from the customer application alone.
+
+## 3.13 Order tracking
+
+Display the complete order timeline.
+
+Order states:
+
+1. Order received.
+2. Shop accepted.
+3. Printing started.
+4. Ready for pickup.
+5. Collected.
+
+Additional states:
+- Rejected.
+- Cancelled.
+- Refund pending.
+- Refunded.
+- Delayed.
+- Under review.
+
+Display:
+- Current order status.
+- Selected shop.
+- Estimated preparation time.
+- Actual status update time.
+- Shop notifications.
+- Pickup instructions.
+
+Send notifications through push notifications, email or SMS where appropriate.
+
+## 3.14 Pickup verification
+
+Use a secure QR-code pickup system.
+
+Provide an OTP fallback.
+
+Workflow:
+1. Merchant completes printing.
+2. Merchant marks the order ready.
+3. Customer receives a pickup notification.
+4. Customer visits the shop.
+5. Customer presents the pickup QR code or OTP.
+6. Merchant verifies the order.
+7. Merchant hands over the documents.
+8. Merchant marks the order collected.
+
+Use a short-lived or appropriately controlled single-use pickup token.
+
+Store a secure hash of the pickup token where possible.
+
+Do not permit reuse of an already completed pickup token.
+
+## 3.15 Customer order history
+
+Show:
+- Active orders.
+- Completed orders.
+- Cancelled orders.
+- Rejected orders.
+- Refunded orders.
+- Order number.
+- Shop name.
+- Order date.
+- Total amount.
+- Product details.
+- Payment status.
+- Invoice or receipt.
+- Reorder option.
+
+## 3.16 Customer reviews
+
+Allow customers to review a shop after a completed order.
+
+Fields:
+- Rating.
+- Review text.
+- Order reference.
+- Submission date.
+
+Only customers with eligible completed orders should be able to submit order-based reviews.
+
+Provide moderation and complaint reporting.
+
+## 3.17 Customer support
+
+Create:
+- Help centre.
+- Frequently asked questions.
+- Order-related support.
+- Payment complaints.
+- Printing-quality complaints.
+- Missing-document complaints.
+- Shop-related complaints.
+- Refund requests.
+- Contact support.
+
+---
+
+# 4. CUSTOMER DOCUMENT PRIVACY AND 30-MINUTE DELETION POLICY
+
+This is a core platform requirement.
+
+The customer must be informed that uploaded documents are temporary and are deleted according to the platform's retention policy.
+
+## 4.1 Document lifecycle
+
+1. Customer uploads a document.
+2. System validates the file.
+3. System stores it in private cloud storage.
+4. Customer places an order.
+5. Customer completes payment.
+6. Merchant accepts the order.
+7. Merchant receives authorized access to the order documents.
+8. Merchant downloads the documents.
+9. Merchant prints manually.
+10. Merchant marks the order ready.
+11. Customer collects the printed documents.
+12. The platform starts a 30-minute post-collection deletion timer.
+13. The system deletes the original documents and temporary copies.
+14. A deletion event is recorded without retaining the actual document content.
+
+## 4.2 Deletion rules
+
+The normal deletion timer should begin after successful collection, not after upload.
+
+Separate retention rules must be configured for:
+- Rejected orders.
+- Cancelled orders.
+- Unpaid abandoned orders.
+- Payment failures.
+- Orders never collected.
+- Disputed orders where temporary preservation is legally justified.
+
+Requirements:
+- Automatic deletion jobs.
+- Deletion retry mechanism.
+- Deletion audit logs.
+- Storage cleanup.
+- Temporary download-link expiration.
+- Removal of processing copies.
+- Access revocation.
+- Backup retention controls.
+- Document deletion monitoring.
+
+The 30-minute policy must not be advertised as complete deletion if backups, caches, temporary files or other copies remain outside the deletion process.
+
+The legal and technical retention policy must clearly explain the scope and any legally necessary exceptions.
+
+Order records, payment records and tax records may need to remain after the document itself has been deleted.
+
+Never retain document content merely to preserve an order history.
+
+---
+
+# 5. SHOPKEEPER / MERCHANT APPLICATION
+
+Build a separate merchant dashboard designed for real printing businesses.
+
+The dashboard should work on desktop, tablet and mobile.
+
+Use role-based access for shop owners and authorized staff.
+
+Suggested merchant navigation:
+
+1. Overview.
+2. New Orders.
+3. Printing Orders.
+4. Ready for Pickup.
+5. Order History.
+6. Machines.
+7. Products and Services.
+8. Inventory.
+9. Pickup Racks.
+10. Earnings and Payouts.
+11. Discounts.
+12. Subscriptions.
+13. Shop Settings.
+14. Business Verification.
+15. Support.
+
+## 5.1 Merchant registration
+
+Collect:
+
+- Shop name.
+- Shop logo.
+- Shop photographs.
+- Owner authorized name.
+- Owner contact information.
+- Business email.
+- Verified mobile number.
+- Country.
+- State.
+- District.
+- City.
+- Locality.
+- Physical address.
+- Pincode.
+- GPS coordinates.
+- Business type.
+- Business registration information, where applicable.
+- PAN details.
+- GST details, where applicable.
+- Authorized representative details.
+- Bank settlement details through an approved onboarding process.
+
+Merchant account states:
+- Draft.
+- Submitted.
+- Verification pending.
+- Verified.
+- Rejected.
+- Suspended.
+- Closed.
+
+Do not activate unverified merchants for public orders.
+
+## 5.2 Merchant phone number verification and changes
+
+Every merchant must register a permanent business contact number.
+
+Verify the number using OTP.
+
+Allow the merchant to change the phone number later.
+
+Change workflow:
+1. Merchant requests a phone number change.
+2. Merchant re-authenticates.
+3. Merchant enters the new number.
+4. New number is verified using OTP.
+5. The platform updates the account.
+6. Previous contact details receive a security notification where possible.
+7. The change is recorded in the audit log.
+
+For sensitive account changes, require additional verification.
+
+## 5.3 Business type
+
+Support:
+- Sole proprietorship.
+- Partnership.
+- Limited Liability Partnership.
+- Private limited company.
+- Other legally recognized business structures.
+
+The correct business documents should depend on the chosen structure.
+
+## 5.4 Shop location and address
+
+Collect:
+- GPS location.
+- Physical address.
+- State.
+- District.
+- City.
+- Area.
+- Pincode.
+- Landmark.
+- Shop contact number.
+
+Allow map-based location selection.
+
+The merchant should be able to correct the registered shop location subject to verification.
+
+## 5.5 Shop working hours
+
+Allow merchants to configure weekly timings.
+
+Fields:
+- Day.
+- Opening time.
+- Closing time.
+- Break period.
+- Special operating hours.
+- Temporarily unavailable status.
+
+Support:
+- Monday through Sunday.
+- Closed days.
+- Half-day operation.
+- Multiple operating periods.
+- Temporary closure.
+- Emergency closure.
+
+## 5.6 Holiday and periodic closure management
+
+Provide a holiday calendar.
+
+Allow merchants to enter:
+- Weekly holidays.
+- Public holidays.
+- Festival holidays.
+- Personal holidays.
+- Special closure dates.
+- Temporary shutdown periods.
+- Half-day holidays.
+
+Customers must see the correct availability status.
+
+The order system must not promise preparation times outside the shop's operating schedule.
+
+---
+
+# 6. PRINTING MACHINE MANAGEMENT SYSTEM
+
+Create a dedicated machine-management module.
+
+Machine research must be performed before the final machine catalogue is approved.
+
+The system must support multiple machines per shop.
+
+## 6.1 Initial machine categories
+
+Research and support the following categories:
+
+1. Monochrome laser multifunction printer.
+2. Colour laser multifunction printer.
+3. Inkjet printer.
+4. High-volume production printer.
+5. Large-format plotter.
+6. Document scanner.
+7. Binding machine.
+8. Laminating machine.
+
+These are proposed categories, not a fixed list of compatible machine models.
+
+## 6.2 Machine registration
+
+For each machine collect:
+
+- Machine ID.
+- Shop ID.
+- Manufacturer.
+- Brand.
+- Model.
+- Serial number.
+- Machine category.
+- Printing technology.
+- Installation date.
+- Supported paper sizes.
+- Supported paper types.
+- Black-and-white capability.
+- Colour capability.
+- Duplex capability.
+- Rated printing speed.
+- Actual configured printing speed.
+- Maximum supported resolution where relevant.
+- Machine status.
+- Maintenance history.
+- Last maintenance date.
+- Next maintenance date.
+- Machine availability.
+
+## 6.3 Machine capabilities
+
+Store supported features separately.
+
+Examples:
+- A4 support.
+- A3 support.
+- Colour printing.
+- Black-and-white printing.
+- Duplex printing.
+- Large-format printing.
+- Photo printing.
+- Scanning.
+- Binding support.
+- Finishing support.
+
+Only show customers services that the shop can actually provide.
+
+## 6.4 Machine maintenance
+
+Provide:
+- Maintenance calendar.
+- Maintenance reminders.
+- Breakdown reporting.
+- Service history.
+- Maintenance status.
+- Temporary machine unavailability.
+- Expected maintenance completion.
+
+Do not allocate new work to unavailable machines.
+
+## 6.5 Machine production capacity
+
+Collect two different values:
+
+1. Manufacturer-rated speed.
+2. Shop-configured actual operating capacity.
+
+Example:
+
+Machine A:
+- Rated speed: 30 pages per minute.
+- Configured actual capacity: 22 pages per minute.
+
+Machine B:
+- Rated speed: 40 pages per minute.
+- Configured actual capacity: 30 pages per minute.
+
+These are illustrative values.
+
+Do not confuse rated speed with actual output.
+
+---
+
+# 7. PRODUCTION CAPACITY AND WORKLOAD MANAGEMENT
+
+Create a production management engine.
+
+Each shop should be able to define:
+
+- Maximum printing sides per hour.
+- Maximum printing sides per day.
+- Maximum orders per day.
+- Maximum colour sides per day.
+- Maximum black-and-white sides per day.
+- Maximum binding jobs per day.
+- Maximum lamination jobs per day.
+- Maximum workload per machine.
+- Daily operational availability.
+
+Allow merchants to configure capacity independently for each machine and service.
+
+## 7.1 Production queue
+
+The dashboard should show:
+- New orders awaiting acceptance.
+- Accepted orders.
+- Printing orders.
+- Jobs waiting for a machine.
+- Jobs in progress.
+- Jobs ready for pickup.
+- Delayed jobs.
+- Machine availability.
+- Remaining daily capacity.
+
+Prevent the platform from accepting unlimited orders when a shop is already overloaded.
+
+## 7.2 Printing-time calculation
+
+Calculate preparation time using:
+
+- Total printable sides.
+- Number of copies.
+- Paper size.
+- Colour or black-and-white.
+- Single-sided or double-sided.
+- Selected machine.
+- Actual machine capacity.
+- Existing production queue.
+- Setup time.
+- File preparation time.
+- Paper loading time.
+- Machine changeover time.
+- Finishing time.
+- Quality-check time.
+- Shop opening hours.
+- Machine maintenance status.
+
+Use:
+
+TOTAL ESTIMATED TIME =
+QUEUE TIME
++ FILE PREPARATION TIME
++ SETUP TIME
++ PRINTING TIME
++ FINISHING TIME
++ QUALITY CHECK TIME.
+
+Example:
+
+- Document: 60 printable sides.
+- Copies: 2.
+- Total workload: 120 sides.
+- Configured actual machine capacity: 30 sides per minute.
+- Setup and quality-check allowance: 3 minutes.
+
+Printing time = 120 / 30 = 4 minutes.
+
+Estimated total = 4 + 3 = 7 minutes, excluding any additional queue or finishing time.
+
+This is an illustrative calculation, not a universal guarantee.
+
+For duplex printing, use actual physical sheet and machine-cycle calculations where supported.
+
+For multiple machines, allocate jobs only to compatible and available machines.
+
+Allow shopkeepers to update estimates when unexpected delays occur.
+
+Show customers an estimated ready time rather than an unconditional completion guarantee.
+
+---
+
+# 8. SHOP PRODUCTS AND SERVICES MANAGEMENT
+
+Do not limit the platform to Xerox services.
+
+Build a flexible product and service catalogue.
+
+## 8.1 Proposed categories
+
+XEROX:
+- Black-and-white photocopy.
+- Colour photocopy.
+
+DOCUMENT PRINTING:
+- PDF printing.
+- Document printing.
+- Single-sided printing.
+- Double-sided printing.
+- Project report printing.
+- Notes printing.
+
+PHOTO PRINTING:
+- Photo prints.
+- Colour photo services.
+
+ACADEMIC SERVICES:
+- Project printing.
+- Record printing.
+- Assignment printing.
+- Thesis printing.
+
+FINISHING:
+- Spiral binding.
+- Other supported binding types.
+- Lamination.
+- Cutting and finishing.
+
+SCANNING:
+- Document scanning.
+- Image scanning.
+- Digital document services.
+
+STATIONERY:
+- Pens.
+- Notebooks.
+- Paper.
+- Files.
+- Folders.
+- Other stationery products.
+
+## 8.2 Product configuration
+
+Each listing must support:
+
+- Product ID.
+- Shop ID.
+- Product name.
+- Product category.
+- Product description.
+- Product photograph.
+- Product type.
+- Unit of measurement.
+- Paper size.
+- Printing options.
+- Colour options.
+- Minimum quantity.
+- Maximum quantity.
+- Unit price.
+- Tax configuration.
+- Available stock.
+- Preparation time.
+- Product availability.
+- Machine compatibility.
+
+Separate print services from physical products.
+
+Print services may be charged per side, sheet, page, copy or job.
+
+Physical products should be charged per unit or another appropriate measure.
+
+## 8.3 Pricing management
+
+Allow merchants to define prices for:
+- Black-and-white printing.
+- Colour printing.
+- Paper sizes.
+- Single-sided printing.
+- Double-sided printing.
+- Different paper types.
+- Binding.
+- Lamination.
+- Scanning.
+- Stationery.
+- Other services.
+
+Allow different prices for different machines and service configurations if necessary.
+
+Preserve the agreed price snapshot when an order is placed.
+
+Do not silently change an existing order's price when a merchant updates the catalogue.
+
+---
+
+# 9. CUSTOMIZABLE PICKUP RACK MANAGEMENT
+
+Create a physical rack and compartment management system.
+
+This should help printing shops organize completed orders before customers arrive.
+
+## 9.1 Rack configuration
+
+Each shop can create one or more racks.
+
+Collect:
+- Rack ID.
+- Rack name.
+- Shop ID.
+- Rack logo.
+- Rack photograph.
+- Rack width.
+- Rack height.
+- Rack depth.
+- Number of shelves.
+- Number of compartments.
+- Compartment dimensions.
+- Compartment labels.
+- Availability status.
+
+Support customizable rack sizes.
+
+Support shop logos and future platform-branded labels.
+
+## 9.2 Compartment management
+
+Example:
+- Rack A.
+- Shelf 1.
+- Compartment A1.
+- Compartment A2.
+- Compartment A3.
+- Shelf 2.
+- Compartment B1.
+- Compartment B2.
+
+Show:
+- Empty compartments.
+- Occupied compartments.
+- Reserved compartments.
+- Orders assigned to compartments.
+- Collection status.
+
+## 9.3 Pickup workflow
+
+1. Merchant completes the printing job.
+2. Merchant marks the order ready.
+3. Merchant selects a rack and compartment.
+4. The system records the assignment.
+5. Customer receives pickup instructions.
+6. Customer visits the shop.
+7. Customer presents the QR code or OTP.
+8. Merchant verifies the order.
+9. Merchant hands over the document.
+10. Merchant marks it collected.
+11. The compartment becomes available again.
+
+Initially, use manual rack assignment and shopkeeper-controlled handover.
+
+Design the database to support QR-coded compartments later.
+
+Smart electronic lockers should be a future feature, not a mandatory MVP dependency.
+
+---
+
+# 10. GST, INVOICES AND FINANCIAL MANAGEMENT
+
+Create a billing and invoice management module.
+
+## 10.1 Merchant business information
+
+Store, as applicable:
+- Legal business name.
+- Trade name.
+- PAN.
+- GSTIN.
+- Registered business address.
+- Business type.
+- Authorized representative.
+- Registration information.
+
+Do not assume every merchant has GST registration.
+
+Make GST fields conditional on legal applicability.
+
+## 10.2 Invoice generation
+
+Support:
+- Invoice number.
+- Invoice date.
+- Supplier information.
+- Customer information where required.
+- Product or service description.
+- Quantity.
+- Unit price.
+- Taxable value.
+- Applicable tax.
+- Discounts.
+- Total amount.
+- Payment status.
+
+Generate downloadable PDF invoices.
+
+## 10.3 Distinguish two types of invoices
+
+MERCHANT INVOICE:
+The printing shop's invoice for printing services or physical products supplied to customers.
+
+PLATFORM INVOICE:
+The platform's invoice to the merchant for commission, subscription or other applicable charges.
+
+The actual supplier and invoicing structure must be approved by the legal and tax team.
+
+## 10.4 Merchant financial dashboard
+
+Show:
+- Total sales.
+- Today's sales.
+- Completed orders.
+- Pending payments.
+- Refunds.
+- Platform commission.
+- Merchant earnings.
+- Settlement history.
+- Bank verification status.
+- Subscription charges.
+- Downloadable statements.
+
+## 10.5 Banking information
+
+Merchant bank details must be collected through a secure and legally appropriate onboarding process.
+
+Required information may include:
+- Account holder name.
+- Bank name.
+- Account number.
+- IFSC.
+- Account type.
+- Verification status.
+
+Use a suitable payment provider or approved bank verification mechanism.
+
+Encrypt sensitive information and restrict access.
+
+Never display full bank details to customers or ordinary shop staff.
+
+---
+
+# 11. MERCHANT VERIFICATION AND LEGAL AGREEMENTS
+
+Build a dedicated verification workflow.
+
+## 11.1 Merchant documents
+
+Support configurable document categories:
+
+- PAN.
+- GST registration, where applicable.
+- Business registration proof, where applicable.
+- Premises proof.
+- Authorized representative information.
+- Local trade or shop permissions, where applicable.
+- Other activity-specific certificates if legally required.
+
+Do not assume a single universal printing certificate is required for every Xerox shop.
+
+Research the applicable requirements for each business type and location.
+
+## 11.2 Document verification
+
+Each submitted document should contain:
+- Document type.
+- File reference.
+- Document number.
+- Issuing authority.
+- Issue date.
+- Expiry date where applicable.
+- Verification status.
+- Reviewer.
+- Review date.
+- Rejection reason.
+
+Verification states:
+- Not submitted.
+- Submitted.
+- Under review.
+- Verified.
+- Rejected.
+- Expired.
+
+## 11.3 Merchant agreement
+
+Before a merchant can start accepting public orders, require acceptance of the merchant agreement.
+
+The agreement should address:
+1. Platform terms.
+2. Merchant responsibilities.
+3. Pricing and commission.
+4. Payment settlements.
+5. Order acceptance.
+6. Order rejection.
+7. Printing quality.
+8. Customer document confidentiality.
+9. Document deletion.
+10. Refunds and cancellations.
+11. Intellectual property.
+12. Prohibited content.
+13. Disputes.
+14. Merchant suspension.
+15. Termination.
+16. Data protection.
+17. Liability allocation.
+
+Store:
+- Agreement version.
+- Merchant ID.
+- Acceptance timestamp.
+- Authorized representative.
+- Relevant acceptance records.
+
+## 11.4 Customer agreements
+
+Require appropriate acceptance of:
+- Terms of service.
+- Privacy policy.
+- Document-processing consent.
+- Cancellation policy.
+- Refund policy.
+- Prohibited-use policy.
+
+Legal documents must be reviewed by a qualified Indian legal professional before launch.
+
+The platform must not create misleading or legally unverified certification requirements.
+
+---
+
+# 12. DISTANCE AND SHOP DISCOVERY ENGINE
+
+Use geolocation and a geographic database to find nearby printing shops.
+
+Store shop coordinates and customer search coordinates.
+
+Use PostgreSQL with PostGIS or an equivalent geographic service.
+
+Support:
+- Nearby shop search.
+- Search by locality.
+- Search by distance.
+- Search by service.
+- Search by availability.
+- Search by price.
+- Search by rating.
+- Search by estimated ready time.
+
+Suggested customer filters:
+- Within 1 km.
+- Within 2 km.
+- Within 5 km.
+- Within 10 km.
+- Open now.
+- Lowest price.
+- Highest rating.
+- Earliest pickup.
+- Favourite shops.
+
+Show both:
+- Straight-line distance.
+- Road distance and estimated travel time when routing data is available.
+
+Do not misrepresent straight-line distance as road distance.
+
+---
+
+# 13. SUBSCRIPTION MANAGEMENT
+
+Implement separate customer and merchant subscription systems.
+
+## 13.1 Customer subscriptions
+
+Proposed plans:
+
+FREE:
+- Standard account.
+- Normal order placement.
+- Standard support.
+
+STUDENT PLUS:
+- Potential student offers.
+- Eligible discounts.
+- Student-related benefits.
+
+PREMIUM:
+- Additional promotional benefits.
+- Possible monthly printing credits.
+- Priority support, if economically viable.
+
+BUSINESS:
+- Bulk ordering.
+- Business order history.
+- Business-oriented features.
+
+These are proposed plan concepts, not finalized pricing or promises.
+
+## 13.2 Merchant subscriptions
+
+Proposed plans:
+
+STARTER:
+- Basic merchant dashboard.
+- Basic order management.
+
+GROWTH:
+- Advanced analytics.
+- Promotions.
+- Additional management tools.
+
+PROFESSIONAL:
+- More staff accounts.
+- Advanced inventory.
+- Enhanced reporting.
+
+ENTERPRISE:
+- Multi-branch management.
+- Advanced business reporting.
+- Enterprise support.
+
+## 13.3 Subscription functionality
+
+Support:
+- Subscription plans.
+- Pricing.
+- Billing cycles.
+- Trial periods if approved.
+- Subscription start date.
+- Renewal date.
+- Cancellation.
+- Upgrade.
+- Downgrade.
+- Payment failures.
+- Grace periods.
+- Subscription history.
+- Refund policies.
+
+Initially, keep subscriptions optional and validate the marketplace's value before making them a major revenue dependency.
+
+---
+
+# 14. DISCOUNT AND PROMOTIONAL MANAGEMENT
+
+Allow merchants and the platform to create promotions.
+
+Supported types:
+- First-order discount.
+- Student discount.
+- Percentage discount.
+- Fixed-value discount.
+- Minimum order value.
+- Festival discount.
+- Limited-time coupon.
+- Loyalty reward.
+- Bulk-order discount.
+
+Every discount should contain:
+- Coupon code.
+- Discount type.
+- Discount value.
+- Start date.
+- Expiration date.
+- Minimum order amount.
+- Maximum discount.
+- Usage limit.
+- Customer eligibility.
+- Shop eligibility.
+- Funding source.
+
+Clearly identify whether the discount is funded by:
+- The shop.
+- The platform.
+- A shared arrangement.
+
+Prevent unauthorized or incompatible discount stacking.
+
+---
+
+# 15. DELIVERY SYSTEM – FUTURE VERSION
+
+The first release is pickup only.
+
+Do not make delivery essential to the MVP.
+
+Prepare the architecture for future delivery support.
+
+Potential future features:
+- Customer home delivery.
+- Delivery partner registration.
+- Delivery partner verification.
+- Delivery charges.
+- Delivery distance calculation.
+- Delivery tracking.
+- Delivery status.
+- Proof of delivery.
+- Delivery cancellation.
+- Delivery partner earnings.
+
+Do not activate these functions until the operational and legal model has been researched.
+
+---
+
+# 16. ORDER MANAGEMENT ENGINE
+
+Use a clear order state machine.
+
+Normal flow:
+
+ORDER RECEIVED
+→ SHOP ACCEPTED
+→ PRINTING STARTED
+→ READY FOR PICKUP
+→ COLLECTED
+
+Alternative states:
+- Rejected.
+- Cancelled.
+- Delayed.
+- Refund pending.
+- Refunded.
+- Under dispute.
+
+## 16.1 Shop rejection
+
+If the shop rejects a paid order:
+- Revoke merchant document access.
+- Notify the customer.
+- Start the refund workflow.
+- Update order status.
+- Record the reason.
+
+## 16.2 Order cancellation
+
+Support cancellation according to the agreed policy and actual production status.
+
+Do not assume all orders are refundable at every stage.
+
+## 16.3 Payment handling
+
+Maintain separate payment and order statuses.
+
+Payment statuses:
+- Pending.
+- Confirmed.
+- Failed.
+- Refund pending.
+- Refunded.
+- Partially refunded.
+
+Verify payments through server-side gateway signatures and webhooks.
+
+Use idempotency controls to prevent duplicate payments and duplicate order creation.
+
+## 16.4 Document access
+
+Grant the merchant access only after the appropriate order and payment checks.
+
+Use order-scoped and shop-scoped temporary authorization.
+
+If the merchant rejects or the order is cancelled, revoke document access.
+
+Keep access logs.
+
+---
+
+# 17. ADMINISTRATOR DASHBOARD
+
+Create a complete platform management interface.
+
+## 17.1 Dashboard overview
+
+Show:
+- Total customers.
+- Verified customers.
+- Total merchants.
+- Verified shops.
+- Active shops.
+- Total orders.
+- Completed orders.
+- Cancelled orders.
+- Total transaction value.
+- Platform commission.
+- Refunds.
+- Subscription revenue.
+- Average preparation time.
+- Customer complaints.
+
+## 17.2 Customer management
+
+Admin can:
+- Search customers.
+- View profile information permitted by role.
+- View verification status.
+- Suspend accounts.
+- Restore accounts.
+- Review complaints.
+- Handle account deletion requests.
+
+## 17.3 Merchant management
+
+Admin can:
+- Review merchant registrations.
+- Verify business information.
+- Approve or reject documents.
+- Review shop information.
+- Suspend merchants.
+- Manage verification expiry.
+- Review performance.
+- Handle merchant disputes.
+
+## 17.4 Order management
+
+Admin can:
+- Search orders.
+- Review order status.
+- Review payment status.
+- Handle complaints.
+- Review cancellation requests.
+- Handle refunds.
+- Monitor delays.
+
+## 17.5 Financial administration
+
+Manage:
+- Platform commission.
+- Merchant settlements.
+- Refunds.
+- Payment reconciliation.
+- Subscription revenue.
+- Financial reports.
+
+## 17.6 Document access control
+
+Administrative access to customer documents must be highly restricted.
+
+Do not give every admin user unrestricted document access.
+
+Use explicit permissions, logging and appropriate business justification.
+
+## 17.7 Platform configuration
+
+Allow authorized administrators to manage:
+- Supported states.
+- Districts.
+- Localities.
+- Service categories.
+- Product categories.
+- File limits.
+- Document retention settings.
+- Commission rates.
+- Subscription plans.
+- Promotion rules.
+- Notification templates.
+- Legal agreement versions.
+
+---
+
+# 18. BUSINESS MODEL AND REVENUE
+
+The platform should be designed around multiple potential revenue streams.
+
+## 18.1 Completed-order commission
+
+Charge a commission on eligible completed orders.
+
+Illustrative example:
+
+Printing subtotal: ₹100.
+
+Platform commission: 10%.
+
+Platform commission amount: ₹10.
+
+Merchant share before applicable taxes, gateway charges, refunds or other deductions: ₹90.
+
+The actual commission policy must be researched and agreed with merchants.
+
+## 18.2 Merchant subscriptions
+
+Charge optional monthly or annual fees for advanced features.
+
+## 18.3 Customer subscriptions
+
+Offer optional paid memberships with measurable benefits.
+
+## 18.4 Featured listings
+
+Allow merchants to pay for clearly identified promotional placement.
+
+Sponsored placement must not mislead customers.
+
+## 18.5 Business bulk-printing plans
+
+Offer a separate business-focused service for organizations with recurring printing needs.
+
+## 18.6 Example marketplace calculation
+
+Illustrative scenario:
+
+- 10 shops.
+- 15 orders per shop per day.
+- Average order value: ₹100.
+- 30 operating days.
+
+Monthly gross merchandise value:
+
+10 × 15 × ₹100 × 30 = ₹4,50,000.
+
+At an illustrative 10% commission:
+
+₹45,000 gross platform commission before operating expenses, taxes, payment costs, refunds, marketing and other expenses.
+
+This is an example calculation, not a revenue forecast or profit guarantee.
+
+---
+
+# 19. ANALYTICS AND BUSINESS INTELLIGENCE
+
+Create separate analytics for customers, merchants and administrators.
+
+## Customer analytics
+
+- Orders placed.
+- Orders completed.
+- Spending history.
+- Favourite shops.
+- Frequently ordered services.
+
+## Merchant analytics
+
+- Daily orders.
+- Weekly orders.
+- Monthly orders.
+- Revenue.
+- Completed orders.
+- Rejected orders.
+- Cancellation rate.
+- Average preparation time.
+- Machine utilization.
+- Product performance.
+- Capacity utilization.
+- Customer ratings.
+- Delayed orders.
+- Inventory levels.
+
+## Platform analytics
+
+- Customer growth.
+- Merchant growth.
+- Active shop locations.
+- Geographic demand.
+- Gross merchandise value.
+- Platform commission.
+- Refund rate.
+- Order completion rate.
+- Customer retention.
+- Subscription conversion.
+- Shop performance.
+
+Use aggregated and appropriately anonymized analytics wherever possible.
+
+---
+
+# 20. DATABASE ARCHITECTURE
+
+Use PostgreSQL as the primary relational database and PostGIS for geographic queries.
+
+Recommended tables:
+
+## Authentication and users
+
+- users
+- user_roles
+- user_sessions
+- email_verifications
+- phone_verifications
+- authentication_providers
+
+## Customers
+
+- customer_profiles
+- customer_addresses
+- customer_favourite_shops
+- customer_subscriptions
+- customer_subscription_payments
+
+## Merchants and shops
+
+- merchant_profiles
+- merchant_staff
+- shops
+- shop_locations
+- shop_business_hours
+- shop_holidays
+- merchant_documents
+- merchant_agreements
+- merchant_bank_accounts
+- merchant_verification_history
+
+## Machines
+
+- machines
+- machine_capabilities
+- machine_capacity
+- machine_maintenance
+- machine_availability
+
+## Products and services
+
+- product_categories
+- shop_products
+- product_prices
+- shop_inventory
+- service_capabilities
+
+## Racks
+
+- shop_racks
+- rack_shelves
+- rack_compartments
+- rack_assignments
+
+## Orders
+
+- orders
+- order_items
+- documents
+- order_status_history
+- production_jobs
+- production_estimates
+- pickups
+- pickup_verification_logs
+
+## Payments and finances
+
+- payments
+- refunds
+- merchant_settlements
+- platform_commissions
+- invoices
+- invoice_items
+- financial_audit_logs
+
+## Promotions and subscriptions
+
+- discount_campaigns
+- discount_redemptions
+- customer_subscription_plans
+- merchant_subscription_plans
+- merchant_subscriptions
+- subscription_transactions
+
+## Customer experience
+
+- reviews
+- support_tickets
+- notifications
+- notification_preferences
+
+## Security and administration
+
+- admin_users
+- admin_roles
+- audit_logs
+- document_deletion_logs
+- access_logs
+- system_settings
+
+Use UUID primary keys, foreign keys, indexes, unique constraints and appropriate transaction boundaries.
+
+Important database rules:
+
+1. One order belongs to one customer and one selected shop.
+2. Preserve the original agreed order price.
+3. Store order status history.
+4. Use unique payment references.
+5. Use single-use pickup tokens.
+6. Keep financial records auditable.
+7. Separate document retention from order retention.
+8. Restrict merchant access to their own shop and orders.
+9. Separate shop owner permissions from staff permissions.
+10. Prevent unauthorized access across merchants.
+
+---
+
+# 21. BACKEND AND API ARCHITECTURE
+
+Recommended backend:
+
+- Node.js.
+- NestJS.
+- TypeScript.
+- REST API.
+- PostgreSQL.
+- PostGIS.
+- Private S3-compatible object storage.
+- Firebase Authentication or a suitable equivalent.
+- Firebase Cloud Messaging.
+- Appropriate Indian payment gateway.
+- Google Maps Platform or an equivalent mapping service.
+
+Start with a modular monolith rather than microservices.
+
+Suggested backend modules:
+
+- Authentication.
+- Users.
+- Customers.
+- Merchants.
+- Shops.
+- Locations.
+- Documents.
+- Orders.
+- Pricing.
+- Products.
+- Machines.
+- Production.
+- Inventory.
+- Racks.
+- Payments.
+- Refunds.
+- Invoices.
+- Subscriptions.
+- Discounts.
+- Pickups.
+- Notifications.
+- Reviews.
+- Support.
+- Administration.
+- Analytics.
+- Audit logs.
+
+## 21.1 Initial API endpoints
+
+Authentication:
+- POST /auth/register
+- POST /auth/login
+- POST /auth/google
+- POST /auth/verify-email
+- POST /auth/verify-phone
+- POST /auth/resend-otp
+- POST /auth/logout
+
+Customer:
+- GET /users/profile
+- PATCH /users/profile
+- GET /users/addresses
+- POST /users/addresses
+- PATCH /users/addresses/:id
+- DELETE /users/addresses/:id
+
+Shops:
+- GET /shops/nearby
+- GET /shops/:id
+- GET /shops/:id/prices
+- GET /shops/:id/services
+- GET /shops/:id/reviews
+
+Documents:
+- POST /documents/upload
+- GET /documents/:id/preview
+- DELETE /documents/:id
+
+Orders:
+- POST /orders
+- GET /orders/:id
+- GET /users/orders
+- PATCH /orders/:id/cancel
+
+Payments:
+- POST /payments/create
+- POST /payments/verify
+- POST /payments/webhook
+
+Merchant:
+- POST /merchant/register
+- GET /merchant/profile
+- PATCH /merchant/profile
+- GET /merchant/orders
+- PATCH /merchant/orders/:id/status
+- POST /merchant/machines
+- PATCH /merchant/machines/:id
+- POST /merchant/products
+- PATCH /merchant/products/:id
+- POST /merchant/holidays
+- POST /merchant/racks
+- GET /merchant/analytics
+
+Pickup:
+- POST /pickups/verify
+- POST /pickups/complete
+
+Admin:
+- GET /admin/analytics
+- GET /admin/merchants
+- PATCH /admin/merchants/:id/verification
+- GET /admin/orders
+- POST /admin/refunds
+
+Implement authentication, authorization, request validation, rate limiting, audit logging, idempotency and error handling.
+
+---
+
+# 22. TECHNOLOGY STACK
+
+Recommended frontend and backend choices:
+
+CUSTOMER ANDROID:
+- Flutter.
+- Dart.
+- Responsive mobile UI.
+- Secure local session handling.
+- Firebase Cloud Messaging.
+
+CUSTOMER WEBSITE:
+- Next.js.
+- React.
+- TypeScript.
+- Responsive CSS.
+
+MERCHANT DASHBOARD:
+- Next.js.
+- React.
+- TypeScript.
+
+ADMIN DASHBOARD:
+- Next.js.
+- React.
+- TypeScript.
+- Role-based access control.
+
+BACKEND:
+- Node.js.
+- NestJS.
+- TypeScript.
+- REST API.
+
+DATABASE:
+- PostgreSQL.
+- PostGIS.
+
+FILE STORAGE:
+- Private S3-compatible object storage.
+
+AUTHENTICATION:
+- Firebase Authentication or an equivalent secure authentication service.
+- Google sign-in.
+- Email verification.
+- Phone OTP verification.
+
+PAYMENTS:
+- Suitable Indian payment gateway.
+
+MAPS:
+- Google Maps Platform or an equivalent service.
+
+NOTIFICATIONS:
+- Firebase Cloud Messaging.
+- Email provider.
+- SMS/OTP provider.
+
+DEPLOYMENT:
+- Managed cloud hosting.
+- Secure database hosting.
+- Object storage.
+- Monitoring and backups.
+
+Keep services modular so individual providers can be changed without rewriting the entire platform.
+
+---
+
+# 23. UI/UX DESIGN SYSTEM
+
+Create a clean, modern, professional marketplace interface.
+
+The design should feel trustworthy, simple and convenient.
+
+## 23.1 Provisional colours
+
+- Navy: #172B4D
+- Orange: #FF8A3D
+- Background: #F5F7FA
+- White: #FFFFFF
+- Success: #16865B
+- Error: #D94848
+
+Do not make the design dependent on these colours; keep them configurable.
+
+## 23.2 Typography
+
+- Headings: Poppins.
+- Body text: Inter.
+- Price and button text: Inter.
+
+## 23.3 UI design principles
+
+- Clean layouts.
+- Simple navigation.
+- Clear typography.
+- Consistent spacing.
+- Subtle borders.
+- Rounded cards.
+- Clear status indicators.
+- Easy document upload.
+- Simple payment process.
+- Accessible colour contrast.
+- Responsive layouts.
+
+Suggested dimensions:
+- Card radius: 12–16 px.
+- Button height: 48–52 px.
+- Spacing scale: 4, 8, 12, 16, 24 and 32 px.
+
+## 23.4 Status colours
+
+- Order received: Blue.
+- Accepted: Purple.
+- Printing: Orange.
+- Ready for pickup: Green.
+- Collected: Dark green.
+- Rejected: Red.
+- Cancelled: Grey.
+
+Do not rely on colours alone. Always include readable status labels and accessible indicators.
+
+## 23.5 Reusable components
+
+Create reusable components for:
+- Buttons.
+- Input fields.
+- OTP input.
+- Shop cards.
+- Product cards.
+- Document cards.
+- Print configuration selectors.
+- Price breakdown.
+- Order timeline.
+- Pickup QR card.
+- Merchant order cards.
+- Machine status cards.
+- Capacity indicators.
+- Rack and compartment cards.
+- Subscription plan cards.
+- Status badges.
+- Dialogs.
+- Notifications.
+- Toast messages.
+
+## 23.6 Responsive behaviour
+
+Mobile:
+- One-column layouts.
+- Touch-friendly controls.
+- Bottom navigation.
+
+Tablet:
+- Two-column layouts where useful.
+- Adaptable merchant dashboard.
+
+Laptop:
+- Three-column shop listings where suitable.
+- Sidebar navigation.
+
+Desktop:
+- Wider dashboard layouts.
+- Filters and management panels.
+- Tables and analytics.
+
+Support accessibility:
+- Screen-reader labels.
+- Keyboard navigation.
+- Visible focus.
+- Appropriate contrast.
+- Touch targets.
+- Accessible validation messages.
+
+---
+
+# 24. PRIVACY, SECURITY AND COMPLIANCE
+
+Security is a mandatory requirement, not an optional future feature.
+
+Implement:
+
+1. HTTPS for all communication.
+2. Encryption at rest.
+3. Secure password hashing.
+4. Role-based access control.
+5. Merchant data isolation.
+6. Private document storage.
+7. Short-lived signed download links.
+8. Secure OTP verification.
+9. Rate limiting.
+10. Secure session management.
+11. Input validation.
+12. File type validation.
+13. File size limits.
+14. Malware scanning where appropriate.
+15. Server-side payment verification.
+16. Verified payment webhooks.
+17. Audit logging.
+18. Document deletion jobs.
+19. Access revocation.
+20. Secure backups.
+21. Monitoring.
+22. Incident response procedures.
+
+Follow applicable Indian laws and regulations, including relevant provisions of the Digital Personal Data Protection framework, GST requirements, consumer protection requirements, payment regulations and local business rules.
+
+Research applicable obligations before public launch.
+
+Do not assume every regulation applies identically to every merchant or transaction.
+
+Provide:
+- Privacy policy.
+- Terms and conditions.
+- Customer agreement.
+- Merchant agreement.
+- Cancellation policy.
+- Refund policy.
+- Data deletion policy.
+- Grievance contact.
+- Prohibited-content policy.
+
+The legal team must review these documents and the marketplace's actual supplier, commission, payment and data-processing model.
+
+---
+
+# 25. NOTIFICATIONS
+
+Create notification templates for:
+
+CUSTOMER:
+- Registration successful.
+- Email verified.
+- Phone verified.
+- Order placed.
+- Payment successful.
+- Shop accepted order.
+- Shop rejected order.
+- Printing started.
+- Order ready.
+- Order delayed.
+- Pickup reminder.
+- Order collected.
+- Refund initiated.
+- Refund completed.
+- Document deletion confirmation where appropriate.
+
+MERCHANT:
+- New order.
+- Payment confirmation.
+- Order cancellation.
+- New customer request.
+- Printing deadline approaching.
+- Capacity limit reached.
+- Machine maintenance reminder.
+- New review.
+- Subscription renewal.
+- Settlement update.
+- Verification status update.
+
+ADMIN:
+- New merchant registration.
+- Verification request.
+- Payment failure.
+- Refund request.
+- Customer complaint.
+- Merchant complaint.
+- Document deletion failure.
+- Unusual activity.
+- System error.
+
+Support push notifications, email and SMS according to user preferences and applicable communication requirements.
+
+---
+
+# 26. DEVELOPMENT ROADMAP
+
+Build in phases.
+
+## PHASE 1 – Product design and research (Weeks 1–2)
+
+- Confirm company name.
+- Finalize branding.
+- Define customer and merchant journeys.
+- Create UI wireframes.
+- Create database architecture.
+- Research printing machine categories.
+- Research business verification.
+- Research payment providers.
+- Research applicable legal requirements.
+- Define pricing and commission.
+
+## PHASE 2 – Backend foundation (Weeks 3–5)
+
+- Authentication.
+- Customer profiles.
+- Merchant profiles.
+- Shop registration.
+- Location management.
+- Database migrations.
+- Secure document storage.
+- Basic API development.
+
+## PHASE 3 – Customer application and website (Weeks 6–8)
+
+- Registration.
+- Login.
+- Google authentication.
+- Phone OTP.
+- Customer location.
+- Shop discovery.
+- Shop details.
+- Document upload.
+- Printing customization.
+- Checkout.
+- Order creation.
+
+## PHASE 4 – Merchant dashboard (Weeks 9–10)
+
+- Merchant registration.
+- Shop verification.
+- Business hours.
+- Holidays.
+- Machine registration.
+- Product catalogue.
+- Pricing.
+- New orders.
+- Manual printing workflow.
+- Production estimates.
+- Pickup management.
+
+## PHASE 5 – Payments and administration (Weeks 11–12)
+
+- Payment integration.
+- Payment verification.
+- Refund workflows.
+- Admin dashboard.
+- Commission tracking.
+- Merchant settlement.
+- Document deletion monitoring.
+- Audit logs.
+
+## PHASE 6 – Testing (Weeks 13–14)
+
+Test:
+- Customer registration.
+- Email verification.
+- Phone verification.
+- Google login.
+- Document uploads.
+- Document deletion.
+- Price calculation.
+- Payment success.
+- Payment failure.
+- Duplicate payment prevention.
+- Merchant rejection.
+- Refund processing.
+- Printing estimates.
+- QR pickup.
+- Unauthorized access.
+- Merchant data isolation.
+- Mobile responsiveness.
+- Accessibility.
+
+## PHASE 7 – Chennai pilot (Weeks 15–16)
+
+Proposed pilot targets:
+- 5–10 participating printing shops.
+- 300 registered customers.
+- 500 completed orders.
+- Preparation time target under 15 minutes for suitable simple jobs.
+- 95% order completion target.
+- 4.2+ average shop rating target.
+
+These are proposed operational goals, not guaranteed outcomes.
+
+Start with a small pilot area and validate the business before expanding.
+
+---
+
+# 27. TESTING AND ACCEPTANCE CRITERIA
+
+Do not consider the project complete merely because the screens look good.
+
+Every feature must work end to end.
+
+Examples:
+
+CUSTOMER:
+- A user can register and verify email.
+- A user can verify phone number.
+- A user can log in with Google.
+- A user can save an address.
+- A user can discover nearby shops.
+- A user can upload a PDF.
+- A user can configure printing.
+- A user can pay successfully.
+- A user can track an order.
+- A user can collect using QR or OTP.
+
+MERCHANT:
+- A merchant can register.
+- A merchant can complete verification.
+- A merchant can set shop timings.
+- A merchant can add holidays.
+- A merchant can register multiple machines.
+- A merchant can configure production capacity.
+- A merchant can add services.
+- A merchant can set prices.
+- A merchant can receive an order.
+- A merchant can download authorized documents.
+- A merchant can mark printing started.
+- A merchant can mark ready.
+- A merchant can assign a pickup compartment.
+- A merchant can verify collection.
+
+ADMIN:
+- An administrator can verify merchants.
+- An administrator can monitor orders.
+- An administrator can process refunds.
+- An administrator can review platform reports.
+- An administrator can investigate deletion failures.
+- An administrator can review audit logs.
+
+SECURITY:
+- A customer cannot access another customer's documents.
+- A merchant cannot access another merchant's orders.
+- A merchant cannot download documents before authorization.
+- A rejected merchant loses document access.
+- A collected order cannot be collected twice.
+- An invalid payment cannot create a confirmed paid order.
+- Expired download links cannot be reused.
+- Deletion failures generate alerts.
+
+---
+
+# 28. FUTURE VERSION FEATURES
+
+Do not make these mandatory for the first release.
+
+Potential future developments:
+
+1. Automatic printer integration.
+2. Printer status monitoring.
+3. Machine-level job allocation.
+4. Smart printing queue.
+5. AI-assisted document classification.
+6. AI-assisted printing-time prediction.
+7. Automatic workload forecasting.
+8. Smart pickup lockers.
+9. QR-controlled pickup compartments.
+10. Customer home delivery.
+11. Delivery partner application.
+12. Multi-branch printing business management.
+13. Bulk corporate printing.
+14. Recurring printing orders.
+15. Loyalty points.
+16. Customer referral system.
+17. Student verification and offers.
+18. Business subscriptions.
+19. Advanced inventory.
+20. Multi-city operations.
+21. Advanced analytics.
+22. Merchant performance prediction.
+
+---
+
+# 29. PROJECT STRUCTURE
+
+Organize the codebase into a maintainable monorepo.
+
+Suggested structure:
+
+printing-marketplace/
+    mobile/
+        customer_app/
+            lib/
+                core/
+                models/
+                services/
+                screens/
+                widgets/
+
+    web/
+        customer_website/
+        merchant_dashboard/
+        admin_dashboard/
+
+    backend/
+        src/
+            auth/
+            users/
+            customers/
+            merchants/
+            shops/
+            locations/
+            documents/
+            orders/
+            pricing/
+            products/
+            machines/
+            production/
+            inventory/
+            racks/
+            payments/
+            refunds/
+            invoices/
+            subscriptions/
+            discounts/
+            pickups/
+            notifications/
+            reviews/
+            support/
+            analytics/
+            admin/
+            audit/
+
+    database/
+        migrations/
+        seed/
+
+    documentation/
+        product-requirements.md
+        architecture.md
+        api-documentation.md
+        database-schema.md
+        business-rules.md
+        privacy-policy-draft.md
+        merchant-agreement-draft.md
+        customer-terms-draft.md
+        testing-plan.md
+
+    README.md
+
+Keep environment variables and credentials out of source control.
+
+Include setup instructions, deployment instructions, database migration instructions and test instructions.
+
+---
+
+# 30. FINAL DEVELOPMENT INSTRUCTIONS
+
+Act as a complete multidisciplinary product development team consisting of:
+
+- Product manager.
+- UI/UX designer.
+- Mobile application developer.
+- Frontend developer.
+- Backend developer.
+- Database architect.
+- Cloud engineer.
+- Security engineer.
+- QA engineer.
+- Business analyst.
+
+Build the complete printing marketplace according to this specification.
+
+Important instructions:
+
+1. Do not build only a landing page.
+2. Do not build only a static UI prototype.
+3. Do not use fake authentication as a substitute for real authentication.
+4. Do not use fake payment success as a substitute for gateway verification.
+5. Do not create nonfunctional buttons.
+6. Do not use placeholder merchant data as if it were real verified businesses.
+7. Do not expose private customer documents.
+8. Do not expose merchant PAN or bank details.
+9. Do not assume a machine supports every printing feature.
+10. Do not assume all shops have GST registration.
+11. Do not assume a universal printing certificate exists.
+12. Do not activate delivery in the MVP.
+13. Do not make subscriptions mandatory before validating the business.
+14. Do not guarantee estimated preparation times.
+15. Do not forget the 30-minute post-collection document deletion workflow.
+16. Do not allow duplicate payments or duplicate pickup verification.
+17. Do not sacrifice security for convenience.
+18. Do not overcomplicate the initial release with unnecessary microservices.
+
+First produce:
+- Complete product architecture.
+- Customer user journey.
+- Merchant user journey.
+- Administrator user journey.
+- Screen-by-screen wireframes.
+- Database entity relationship diagram.
+- Database schema.
+- API specification.
+- Security architecture.
+- Payment and refund workflow.
+- Document lifecycle workflow.
+- Production capacity calculation design.
+- Development roadmap.
+
+Then implement the project in functional phases.
+
+Use realistic sample data only for development and clearly label it as sample data.
+
+Keep the product name, logo, branding, subscription prices, commission rates, machine catalogue and legal configurations editable.
+
+Before making irreversible business or legal assumptions, present them for approval.
+
+The final result should be a scalable, secure and professionally designed hyperlocal printing marketplace that can begin with a small Chennai pilot and expand across India.
+
+CORE PRODUCT PROMISE:
+
+"Upload your document. Choose your nearby shop. Pay online. Arrive when your print is ready."
+
+Build the platform around speed, convenience, reliability, privacy and better business management for local printing shops.
