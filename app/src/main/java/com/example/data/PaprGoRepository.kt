@@ -62,8 +62,13 @@ class PaprGoRepository(
             val snap = docRef.get().await()
             if (!snap.exists()) {
                 val user = auth.currentUser
-                val displayName = user?.displayName?.takeIf { it.isNotBlank() } ?: "PaprGo Customer"
-                val rawHandle = (user?.email?.substringBefore("@") ?: displayName)
+                val signedInPhone = user?.phoneNumber?.takeIf { it.isNotBlank() }.orEmpty()
+                val signedInWithPhone = signedInPhone.isNotBlank()
+                val displayName = user?.displayName?.takeIf { it.isNotBlank() }
+                    ?: if (signedInWithPhone) "Customer ${signedInPhone.takeLast(4)}" else "PaprGo Customer"
+                val rawHandle = (user?.email?.substringBefore("@")
+                    ?: signedInPhone.takeLast(10).takeIf { it.isNotBlank() }
+                    ?: displayName)
                     .lowercase()
                     .replace(Regex("[^a-z0-9_]"), "")
                     .take(20)
@@ -72,10 +77,10 @@ class PaprGoRepository(
                     userId = uid,
                     username = rawHandle,
                     fullName = displayName.take(80),
-                    email = user?.email ?: "",
-                    emailVerified = user?.isEmailVerified ?: false,
-                    phone = user?.phoneNumber ?: "",
-                    phoneVerified = !user?.phoneNumber.isNullOrBlank(),
+                    email = "",
+                    emailVerified = false,
+                    phone = signedInPhone,
+                    phoneVerified = signedInWithPhone,
                     preferredLanguage = "en",
                     subscriptionPlan = "FREE",
                     acceptedTerms = true
@@ -95,6 +100,8 @@ class PaprGoRepository(
         userId: String,
         preferredLanguage: String? = null,
         subscriptionPlan: String? = null,
+        email: String? = null,
+        emailVerified: Boolean? = null,
         phone: String? = null,
         phoneVerified: Boolean? = null
     ): Result<Unit> {
@@ -109,13 +116,42 @@ class PaprGoRepository(
             if (subscriptionPlan != null && subscriptionPlan in listOf("FREE", "STUDENT_PLUS", "PREMIUM", "BUSINESS")) {
                 updates["subscriptionPlan"] = subscriptionPlan
             }
+            if (email != null) {
+                updates["email"] = email.trim().take(120)
+            }
+            if (emailVerified != null) {
+                updates["emailVerified"] = emailVerified
+            }
             if (phone != null) {
-                updates["phone"] = phone.take(20)
+                updates["phone"] = phone.trim().take(20)
             }
             if (phoneVerified != null) {
                 updates["phoneVerified"] = phoneVerified
             }
             db.collection("users").document(uid).update(updates).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun clearSavedContactHistory(userId: String): Result<Unit> {
+        val path = "users/$userId"
+        return try {
+            val uid = requireUserId()
+            check(uid == userId) { "Refusing cross-user update." }
+            db.collection("users").document(uid).update(
+                mapOf(
+                    "email" to "",
+                    "emailVerified" to false,
+                    "phone" to "",
+                    "phoneVerified" to false,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e

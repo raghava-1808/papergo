@@ -436,7 +436,14 @@ fun ProfileScreen(
         // Sign Out
         item {
             OutlinedButton(
-                onClick = { signOut(credentialManager, scope) },
+                onClick = {
+                    context.applicationContext
+                        .getSharedPreferences("paprgo_onboarding_prefs", android.content.Context.MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("onboarding_completed_v3", false)
+                        .apply()
+                    signOut(credentialManager, scope)
+                },
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.dp, ErrorRed.copy(alpha = 0.5f)),
                 modifier = Modifier

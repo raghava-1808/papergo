@@ -1,11 +1,14 @@
 package com.example
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,6 +26,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -43,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,11 +60,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.core.configureAppCheck
 import com.example.data.PaprGoRepository
 import com.example.data.attemptAutoSignIn
 import com.example.data.authStateFlow
+import com.example.data.resetAuthSession
 import com.example.ui.screens.AdminScreen
 import com.example.ui.screens.AuthScreen
+import com.example.ui.screens.ContactVerificationScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.MerchantScreen
 import com.example.ui.screens.OrdersScreen
@@ -75,6 +83,7 @@ import com.example.ui.theme.PaprGoTheme
 import com.example.ui.theme.SurfaceBackground
 import com.example.ui.theme.TextSecondary
 import com.example.ui.viewmodel.PaprGoViewModel
+import com.example.ui.viewmodel.PrintAiViewModel
 import com.example.ui.viewmodel.UiState
 import com.example.ui.viewmodel.WorkspaceMode
 import com.google.firebase.Firebase
@@ -96,6 +105,7 @@ private enum class CustomerTab(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configureAppCheck(this, intent)
         enableEdgeToEdge()
         setContent {
             PaprGoTheme {
@@ -111,13 +121,27 @@ fun AppContent() {
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val prefs = remember(context) {
+        context.applicationContext.getSharedPreferences("paprgo_onboarding_prefs", Context.MODE_PRIVATE)
+    }
     var showSplash by rememberSaveable { mutableStateOf(true) }
+    var resetCompleted by remember {
+        mutableStateOf(prefs.getBoolean("reset_contact_history_v3", false))
+    }
 
     LaunchedEffect(Unit) {
-        if (auth.currentUser == null) {
+        val credManager = CredentialManager.create(context)
+        if (!prefs.getBoolean("reset_contact_history_v3", false)) {
+            resetAuthSession(credManager)
+            prefs.edit()
+                .putBoolean("reset_contact_history_v3", true)
+                .putBoolean("onboarding_completed_v3", false)
+                .apply()
+            resetCompleted = true
+        } else if (auth.currentUser == null && prefs.getBoolean("onboarding_completed_v3", false)) {
             attemptAutoSignIn(
                 context = context,
-                credentialManager = CredentialManager.create(context),
+                credentialManager = credManager,
                 onAuthSuccess = {},
                 onUnauthenticated = {},
                 scope = scope
@@ -126,7 +150,7 @@ fun AppContent() {
     }
 
     Crossfade(
-        targetState = showSplash to currentUser,
+        targetState = (showSplash || !resetCompleted) to currentUser,
         animationSpec = tween(durationMillis = 350),
         label = "app_root_transition"
     ) { (isSplash, user) ->
@@ -197,6 +221,59 @@ private fun PaprGoMainShell(viewModel: PaprGoViewModel) {
     val profile = (profileState as? UiState.Success)?.data
     val userName = profile?.fullName ?: "PaprGo User"
     val subscriptionPlan = profile?.subscriptionPlan ?: "FREE"
+
+    val shellContext = LocalContext.current
+    val onboardingPrefs = remember(shellContext) {
+        shellContext.applicationContext.getSharedPreferences("paprgo_onboarding_prefs", Context.MODE_PRIVATE)
+    }
+    var remoteHistoryCleared by remember(viewModel.currentUserId) {
+        mutableStateOf(onboardingPrefs.getBoolean("wiped_remote_contact_v3_${viewModel.currentUserId}", false))
+    }
+    LaunchedEffect(viewModel.currentUserId) {
+        if (!remoteHistoryCleared) {
+            viewModel.wipePreviousContactHistory {
+                onboardingPrefs.edit()
+                    .putBoolean("wiped_remote_contact_v3_${viewModel.currentUserId}", true)
+                    .apply()
+                remoteHistoryCleared = true
+            }
+        }
+    }
+
+    if (!remoteHistoryCleared || profileState is UiState.Loading || (profileState is UiState.Success && profile == null)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(SurfaceBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = NavyPrimary)
+        }
+        return
+    }
+
+    val needsContactVerification = profile != null && (
+        profile.email.isBlank() ||
+            profile.phone.isBlank() ||
+            (!profile.emailVerified && !profile.phoneVerified)
+        )
+    if (needsContactVerification) {
+        ContactVerificationScreen(
+            profile = profile,
+            onCompleteVerification = { email, emailVerified, phone, phoneVerified ->
+                viewModel.completeContactVerification(
+                    email = email,
+                    emailVerified = emailVerified,
+                    phone = phone,
+                    phoneVerified = phoneVerified,
+                    onComplete = {
+                        onboardingPrefs.edit().putBoolean("onboarding_completed_v3", true).apply()
+                    }
+                )
+            }
+        )
+        return
+    }
 
     val tabLabel: (CustomerTab) -> String = { tab ->
         when (tab) {
@@ -364,12 +441,14 @@ private fun PaprGoMainShell(viewModel: PaprGoViewModel) {
                                 )
                             }
                             CustomerTab.PRINT -> {
+                                val aiViewModel: PrintAiViewModel = viewModel()
                                 PrintStudioScreen(
                                     strings = strings,
                                     shops = allShops,
                                     selectedShopId = selectedShopId,
                                     spec = printSpec,
                                     subscriptionPlan = subscriptionPlan,
+                                    aiViewModel = aiViewModel,
                                     onSelectShop = viewModel::selectShop,
                                     onUpdateSpec = viewModel::updatePrintSpec,
                                     onPlaceOrder = viewModel::placePrintOrder,

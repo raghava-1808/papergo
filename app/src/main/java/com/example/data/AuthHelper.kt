@@ -121,15 +121,19 @@ fun signOut(
     onSignOutComplete: () -> Unit = {}
 ) {
     scope.launch {
-        withContext(NonCancellable) {
-            try {
-                credentialManager.clearCredentialState(ClearCredentialStateRequest())
-            } catch (e: Exception) {
-                Log.w("Auth", "Failed to clear credential state: ${e.message}")
-            } finally {
-                Firebase.auth.signOut()
-                onSignOutComplete()
-            }
+        resetAuthSession(credentialManager)
+        onSignOutComplete()
+    }
+}
+
+suspend fun resetAuthSession(credentialManager: CredentialManager) {
+    withContext(NonCancellable) {
+        try {
+            credentialManager.clearCredentialState(ClearCredentialStateRequest())
+        } catch (e: Exception) {
+            Log.w("Auth", "Failed to clear credential state: ${e.message}")
+        } finally {
+            Firebase.auth.signOut()
         }
     }
 }

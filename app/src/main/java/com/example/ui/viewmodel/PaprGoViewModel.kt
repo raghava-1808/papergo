@@ -19,6 +19,7 @@ import com.example.data.SavedAddress
 import com.example.data.ShopReview
 import com.example.data.SupportTicket
 import com.example.data.UserProfile
+import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
@@ -248,6 +250,60 @@ class PaprGoViewModel(
             repository.updateProfilePreferences(currentUserId, phone = phone, phoneVerified = true)
                 .onSuccess { emitToast("Mobile number verified for pickup alerts") }
                 .onFailure { emitToast(it.localizedMessage ?: "Failed to update phone") }
+        }
+    }
+
+    fun completeContactVerification(
+        email: String,
+        emailVerified: Boolean,
+        phone: String,
+        phoneVerified: Boolean,
+        onComplete: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            repository.updateProfilePreferences(
+                userId = currentUserId,
+                email = email,
+                emailVerified = emailVerified,
+                phone = phone,
+                phoneVerified = phoneVerified
+            ).onSuccess {
+                emitToast("Email & mobile number verified!")
+                onComplete()
+            }.onFailure {
+                emitToast(it.localizedMessage ?: "Failed to save verification details")
+            }
+        }
+    }
+
+    fun wipePreviousContactHistory(onDone: () -> Unit) {
+        viewModelScope.launch {
+            val user = com.google.firebase.Firebase.auth.currentUser
+            val isPhoneOnlySignIn = user != null &&
+                user.providerData.none { it.providerId == "google.com" } &&
+                !user.phoneNumber.isNullOrBlank()
+            if (!isPhoneOnlySignIn) {
+                try {
+                    if (user != null && user.providerData.any { it.providerId == "phone" }) {
+                        try {
+                            user.unlink("phone").await()
+                        } catch (_: Exception) { }
+                    }
+                } catch (_: Exception) { }
+                repository.ensureUserProfile(currentUserId)
+                repository.clearSavedContactHistory(currentUserId)
+            } else {
+                repository.ensureUserProfile(currentUserId)
+                val verifiedPhone = user?.phoneNumber.orEmpty()
+                if (verifiedPhone.isNotBlank()) {
+                    repository.updateProfilePreferences(
+                        userId = currentUserId,
+                        phone = verifiedPhone,
+                        phoneVerified = true
+                    )
+                }
+            }
+            onDone()
         }
     }
 

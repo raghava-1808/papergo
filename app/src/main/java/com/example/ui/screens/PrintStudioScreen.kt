@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Image
@@ -82,6 +83,7 @@ import com.example.ui.theme.SurfaceBackground
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import com.example.ui.viewmodel.PrintAiViewModel
 
 @Composable
 fun PrintStudioScreen(
@@ -90,6 +92,7 @@ fun PrintStudioScreen(
     selectedShopId: String,
     spec: PrintJobSpec,
     subscriptionPlan: String,
+    aiViewModel: PrintAiViewModel,
     onSelectShop: (String) -> Unit,
     onUpdateSpec: ((PrintJobSpec) -> PrintJobSpec) -> Unit,
     onPlaceOrder: (PrintShop, String, (PrintOrder) -> Unit) -> Unit,
@@ -102,6 +105,7 @@ fun PrintStudioScreen(
     }
     var paymentMethod by remember { mutableStateOf("UPI") }
     var fileValidationNote by remember { mutableStateOf<String?>(null) }
+    var showAiSheet by remember { mutableStateOf(false) }
 
     val docPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -165,6 +169,67 @@ fun PrintStudioScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
+            }
+        }
+
+        // Gemini AI Print Advisor Entry Card
+        item {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = NavyPrimary,
+                border = BorderStroke(1.dp, ActionOrange.copy(alpha = 0.55f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showAiSheet = true }
+                    .testTag("open_ai_advisor_card")
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = ActionOrangeSoft,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = "Gemini Print Advisor",
+                                tint = ActionOrange,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Ask Gemini Print Advisor",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Get smart paper, binding & cost tips tailored to ${selectedShop.name}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.8f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = ActionOrange
+                    ) {
+                        Text(
+                            text = "Try AI",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = NavyDeep,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
             }
         }
 
@@ -550,6 +615,27 @@ fun PrintStudioScreen(
                 }
             }
         }
+    }
+
+    if (showAiSheet) {
+        PrintAiAdvisorSheet(
+            aiViewModel = aiViewModel,
+            currentSpec = spec,
+            selectedShop = selectedShop,
+            onApplyRecommendation = { rec ->
+                onUpdateSpec { current ->
+                    current.copy(
+                        colorMode = rec.colorMode,
+                        paperSize = rec.paperSize,
+                        duplex = rec.duplex,
+                        orientation = rec.orientation,
+                        bindingType = rec.bindingType,
+                        lamination = rec.lamination
+                    )
+                }
+            },
+            onDismiss = { showAiSheet = false }
+        )
     }
 }
 
