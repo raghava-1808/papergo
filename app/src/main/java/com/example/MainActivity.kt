@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -64,6 +66,7 @@ import com.example.ui.screens.OrdersScreen
 import com.example.ui.screens.PrintStudioScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.ShopsScreen
+import com.example.ui.screens.SplashScreen
 import com.example.ui.theme.ActionOrange
 import com.example.ui.theme.ActionOrangeSoft
 import com.example.ui.theme.CardWhite
@@ -108,6 +111,7 @@ fun AppContent() {
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showSplash by rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
         if (auth.currentUser == null) {
@@ -121,24 +125,31 @@ fun AppContent() {
         }
     }
 
-    val user = currentUser
-    if (user == null) {
-        AuthScreen(onAuthSuccess = {})
-    } else {
-        val uid = user.uid
-        key(uid) {
-            val viewModel: PaprGoViewModel = viewModel(
-                key = uid,
-                factory = viewModelFactory {
-                    initializer {
-                        val app = checkNotNull(this[APPLICATION_KEY])
-                        val databaseId = app.getString(R.string.firestore_database_id)
-                        val db = FirebaseFirestore.getInstance(databaseId)
-                        PaprGoViewModel(PaprGoRepository(db), uid)
+    Crossfade(
+        targetState = showSplash to currentUser,
+        animationSpec = tween(durationMillis = 350),
+        label = "app_root_transition"
+    ) { (isSplash, user) ->
+        if (isSplash) {
+            SplashScreen(onSplashComplete = { showSplash = false })
+        } else if (user == null) {
+            AuthScreen(onAuthSuccess = {})
+        } else {
+            val uid = user.uid
+            key(uid) {
+                val viewModel: PaprGoViewModel = viewModel(
+                    key = uid,
+                    factory = viewModelFactory {
+                        initializer {
+                            val app = checkNotNull(this[APPLICATION_KEY])
+                            val databaseId = app.getString(R.string.firestore_database_id)
+                            val db = FirebaseFirestore.getInstance(databaseId)
+                            PaprGoViewModel(PaprGoRepository(db), uid)
+                        }
                     }
-                }
-            )
-            PaprGoMainShell(viewModel = viewModel)
+                )
+                PaprGoMainShell(viewModel = viewModel)
+            }
         }
     }
 }

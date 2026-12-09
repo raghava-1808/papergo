@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
@@ -107,17 +106,18 @@ fun AuthScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = NavyPrimary,
-                            modifier = Modifier.size(44.dp)
+                            color = Color.White,
+                            border = BorderStroke(1.dp, BorderSubtle),
+                            modifier = Modifier.size(46.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Filled.Print,
-                                    contentDescription = BrandConfig.BRAND_NAME,
-                                    tint = ActionOrange,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_paprgo_mark),
+                                contentDescription = BrandConfig.BRAND_NAME,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp)
+                            )
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
